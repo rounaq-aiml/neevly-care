@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-5 py-16 md:px-8">
         <div className="grid gap-12 md:grid-cols-[1fr_1.2fr_1.2fr]">
           <div>
-            <BrandMark className="[&>span:first-child]:border-alabaster" />
+            <BrandMark tone="light" />
             <p className="mt-4 max-w-xs text-sm text-alabaster/70">
               The zero-server family card vault. Made in your browser, kept by your family.
             </p>

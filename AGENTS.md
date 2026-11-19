@@ -33,5 +33,5 @@ use the editor.
 - Card logic (templates, PIN rules, WhatsApp text, link encoding) lives in `src/lib/vault.ts` with tests in `vault.test.ts` — keep it pure so rules stay testable.
 - Shared cards travel in the URL fragment of `/card#...`, PIN-locked ones AES-GCM encrypted in the browser — the fragment never reaches a server, which is the product's privacy promise.
 - No backend/database for card contents; workspace state is in-memory only.
-- Site components live in `src/components/neevly/`; brand and founder names come from `brand.tsx`.
+- Site components live in `src/components/neevly/`; brand/founder names and the SVG logo (`NeevlyLogo`, with a light tone for dark surfaces) live in `brand.tsx`; `public/favicon.svg` mirrors the logo.
 <!-- AGENT-MEMORY:END -->
