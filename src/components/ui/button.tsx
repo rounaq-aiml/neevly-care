@@ -16,11 +16,18 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        hero: "rounded-full bg-espresso text-alabaster shadow-lift hover:bg-espresso-soft hover:-translate-y-0.5 transition-all",
+        bronze: "rounded-full bg-bronze text-alabaster shadow-sm hover:bg-espresso transition-colors",
+        quiet:
+          "rounded-full border border-espresso/25 bg-transparent text-espresso hover:border-espresso hover:bg-beige",
+        panel:
+          "border border-espresso/20 bg-alabaster text-espresso shadow-sm hover:border-bronze hover:text-bronze",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
+        xl: "h-14 px-8 text-base",
         icon: "h-9 w-9",
       },
     },

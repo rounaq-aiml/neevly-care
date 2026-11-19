@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- Card logic (templates, PIN rules, WhatsApp text, link encoding) lives in `src/lib/vault.ts` with tests in `vault.test.ts` — keep it pure so rules stay testable.
+- Shared cards travel in the URL fragment of `/card#...`, PIN-locked ones AES-GCM encrypted in the browser — the fragment never reaches a server, which is the product's privacy promise.
+- No backend/database for card contents; workspace state is in-memory only.
+- Site components live in `src/components/neevly/`; brand and founder names come from `brand.tsx`.
+<!-- AGENT-MEMORY:END -->
