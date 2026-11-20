@@ -1,75 +1,63 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ShieldCheck } from "lucide-react";
+import { ArrowRight, ScanLine, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { TEMPLATES } from "@/lib/vault";
-import { FamilyCardView } from "./family-card-view";
+import { exampleFamily } from "@/lib/neevly/model";
+import { EmergencyIdCard } from "./emergency-id-card";
 
-const medicine = { ...TEMPLATES.medicine.sample, largeText: false };
-const emergency = { ...TEMPLATES.emergency.sample, largeText: false };
+const demo = { ...exampleFamily()[0]!, id: "neevly-demo-card" };
 
 export function Hero() {
   return (
     <section className="relative overflow-hidden bg-hero">
       <div aria-hidden className="paper-grain pointer-events-none absolute inset-0 opacity-60" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-24 pt-16 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-32 lg:pt-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-24 pt-10 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-14">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <p className="eyebrow">Zero-Server AI Family Second-Brain</p>
-          <h1 className="mt-5 text-5xl font-semibold leading-[1.02] md:text-6xl xl:text-7xl">
-            Your Family's Private Second Brain.
-            <span className="mt-2 block italic text-bronze">Zero Servers. Zero Leaks.</span>
+          <Button asChild variant="hero" size="xl" className="px-7">
+            <Link to="/workspace">
+              Open Family Vault & Card Studio <ArrowRight />
+            </Link>
+          </Button>
+
+          <p className="eyebrow mt-10">Zero-server family emergency & memory system</p>
+          <h1 className="mt-4 text-5xl font-semibold leading-[1.03] md:text-6xl xl:text-[4.4rem]">
+            In a medical emergency, <span className="italic text-bronze">every second counts.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-espresso-soft">
-            Medicines, emergency numbers, Wi-Fi and Didima's recipes — kept on large, clear cards
-            that live only in your browser and travel as PIN-locked links.
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-espresso-soft md:text-xl">
+            —and scattered records shouldn't stand between your loved ones and life-saving care. Neevly is the world's
+            first zero-server family emergency and memory system, ensuring blood groups, critical allergies, and medical
+            histories are ready in one scan when resources cannot fail you.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button asChild variant="hero" size="xl">
-              <a href="#vault">
-                Launch Family Vault App <ArrowDown />
-              </a>
-            </Button>
-            <Button asChild variant="quiet" size="xl">
-              <Link to="/workspace">Open Full Workspace</Link>
-            </Button>
-          </div>
-          <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-espresso/15 pt-6">
+
+          <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-espresso/15 pt-6">
             {[
-              ["0", "servers"],
-              ["0", "sign-ups"],
-              ["100%", "on your device"],
+              ["1 scan", "to read a full profile"],
+              ["0", "servers or sign-ups"],
+              ["8-digit", "lock for private data"],
             ].map(([n, l]) => (
               <div key={l}>
-                <dt className="font-display text-3xl font-semibold">{n}</dt>
-                <dd className="text-sm text-muted-foreground">{l}</dd>
+                <dt className="font-display text-2xl font-semibold md:text-3xl">{n}</dt>
+                <dd className="mt-1 text-sm text-muted-foreground">{l}</dd>
               </div>
             ))}
           </dl>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div
-            className="animate-float absolute -left-6 top-10 hidden w-[78%] opacity-90 sm:block"
-            style={{ ["--tilt" as string]: "-6deg", animationDelay: "-3s" }}
-            aria-hidden
-          >
-            <FamilyCardView card={emergency} compact />
+        <div className="relative mx-auto w-full max-w-lg">
+          <div className="animate-float" style={{ ["--tilt" as string]: "1.5deg" }}>
+            <EmergencyIdCard member={demo} className="shadow-lift" />
           </div>
-          <div
-            className="animate-float relative ml-auto w-[88%]"
-            style={{ ["--tilt" as string]: "2deg" }}
-          >
-            <FamilyCardView card={medicine} />
-          </div>
-
-          <div className="animate-float absolute -bottom-8 left-2 flex items-center gap-3 rounded-full border-2 border-espresso bg-alabaster py-2.5 pl-2.5 pr-5 shadow-lift sm:left-8" style={{ animationDelay: "-1.5s" }}>
+          <div className="animate-float absolute -bottom-9 -left-2 flex items-center gap-3 rounded-full border-2 border-espresso bg-alabaster py-2.5 pl-2.5 pr-5 shadow-lift sm:-left-8" style={{ animationDelay: "-2s" }}>
             <span className="grid h-10 w-10 place-items-center rounded-full bg-espresso text-alabaster">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-semibold">Privacy-first</span>
-              <span className="block text-xs text-muted-foreground">Nothing ever leaves this device</span>
+              <span className="block text-sm font-semibold">Zero servers</span>
+              <span className="block text-xs text-muted-foreground">Lives only on your family's device</span>
             </span>
+          </div>
+          <div className="animate-float absolute -right-3 -top-6 hidden items-center gap-2 rounded-full border border-alert/40 bg-alert-soft px-4 py-2 text-sm font-semibold text-alert shadow-card sm:flex" style={{ animationDelay: "-4s" }}>
+            <ScanLine className="h-4 w-4" /> Scan — no PIN needed
           </div>
         </div>
       </div>

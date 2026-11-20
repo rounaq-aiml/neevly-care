@@ -21,28 +21,30 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Terms of Use" updated="19 November 2026">
+    <LegalPage eyebrow="Legal" title="Terms of Use" updated="20 November 2026">
       <section>
         <h2>Using Neevly</h2>
         <p>
-          Neevly is a free tool for making family information cards in your browser. You may use it
-          for personal and household purposes. No sign-up is needed, and no user data is collected,
-          stored or transmitted to any Neevly server.
+          Neevly is a free tool for keeping family emergency health cards and a private household vault in your
+          browser. You may use it for personal and household purposes. No sign-up is needed, and no user data is
+          collected, stored or transmitted to any Neevly server.
         </p>
       </section>
       <section>
         <h2>Not medical advice</h2>
         <p>
-          Medicine schedules and contacts are only as accurate as what you enter. Always follow your
-          doctor's or pharmacist's instructions, and in an emergency call your local emergency number.
+          Emergency cards, allergy lists and medicine stacks are only as accurate as what you enter — keep them up to
+          date. Neevly does not give medical advice, and Buy Now links are web searches, not recommendations of any
+          seller. Always follow your doctor's or pharmacist's instructions, and in an emergency call your local
+          emergency number.
         </p>
       </section>
       <section>
         <h2>Your responsibility</h2>
         <p>
-          Because we never hold your cards, we cannot recover a lost link or a forgotten PIN. Keep a
-          printed fridge copy of anything important. You decide who receives your links and PINs and
-          are responsible for sharing them safely.
+          Because we never hold your data, we cannot recover cleared browser data or a forgotten vault password.
+          Export a .neevly backup regularly and keep printed copies of anything important. Emergency cards are
+          readable by anyone who sees or scans them, so you decide where to keep and share them.
         </p>
       </section>
       <section>

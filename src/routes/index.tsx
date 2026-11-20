@@ -1,27 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { FeaturePointers } from "@/components/neevly/feature-pointers";
-import { FounderSection } from "@/components/neevly/founder-section";
 import { Hero } from "@/components/neevly/hero";
+import { QuadrantShowcase } from "@/components/neevly/quadrant-showcase";
+import { Reviews } from "@/components/neevly/reviews";
 import { SiteFooter } from "@/components/neevly/site-footer";
 import { SiteHeader } from "@/components/neevly/site-header";
-import { VaultWorkspace } from "@/components/neevly/vault-workspace";
+import { WhyNeevly } from "@/components/neevly/why-neevly";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Neevly — Your Family's Private Second Brain" },
+      { title: "Neevly — Zero-Server Family Emergency & Memory System" },
       {
         name: "description",
         content:
-          "Zero-server family cards for medicines, emergency contacts, Wi-Fi and recipes. Large senior-friendly text, PIN-locked links, nothing stored online.",
+          "Emergency health ID cards with scannable QR codes, allergy alerts and medicine stacks for every family member — stored only on your device.",
       },
-      { property: "og:title", content: "Neevly — Your Family's Private Second Brain" },
+      { property: "og:title", content: "Neevly — In a medical emergency, every second counts" },
       {
         property: "og:description",
-        content: "Zero servers. Zero leaks. Private, PIN-locked family cards made in your browser.",
+        content: "Blood groups, critical allergies and medical histories, ready in one scan. Zero servers, zero leaks.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,27 +36,23 @@ function Index() {
       <SiteHeader />
       <main>
         <Hero />
-        <FeaturePointers />
-        <section id="vault" className="scroll-mt-16 border-t border-espresso/10 bg-alabaster pb-24 pt-20 md:pb-32">
-          <div className="mx-auto max-w-7xl px-5 md:px-8">
-            <div className="no-print mb-10 flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <p className="eyebrow">The Family Vault</p>
-                <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Make a card in a minute.</h2>
-                <p className="mt-3 max-w-xl text-lg text-espresso-soft">
-                  Pick a template, fill in the lines, and lock it with a family PIN if you like.
-                </p>
-              </div>
-              <Button asChild variant="hero" size="lg" className="h-12">
-                <Link to="/workspace">
-                  Open Full Workspace <ArrowUpRight />
-                </Link>
-              </Button>
-            </div>
-            <VaultWorkspace />
+        <QuadrantShowcase />
+        <WhyNeevly />
+        <Reviews />
+        <section className="bg-alabaster py-24">
+          <div className="mx-auto max-w-4xl px-5 text-center md:px-8">
+            <p className="eyebrow">Ready in ten minutes</p>
+            <h2 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Make the card you hope you'll never need.</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-espresso-soft">
+              Add your family, print the cards, and keep a backup. No sign-up, nothing uploaded.
+            </p>
+            <Button asChild variant="hero" size="xl" className="mt-8 px-7">
+              <Link to="/workspace">
+                Open Family Vault & Card Studio <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </section>
-        <FounderSection />
       </main>
       <SiteFooter />
     </div>

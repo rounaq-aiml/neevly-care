@@ -5,13 +5,13 @@ import { LegalPage } from "@/components/neevly/legal-page";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Zero-Data Privacy Policy — Neevly" },
+      { title: "Privacy Guarantee — Neevly" },
       {
         name: "description",
         content:
           "Neevly never collects, stores or transmits your family's card data. Read exactly what happens in your browser.",
       },
-      { property: "og:title", content: "Zero-Data Privacy Policy — Neevly" },
+      { property: "og:title", content: "Privacy Guarantee — Neevly" },
       { property: "og:description", content: "Your family's details never reach any Neevly server." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -22,28 +22,51 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Zero-Data Privacy Policy" updated="19 November 2026">
+    <LegalPage eyebrow="Legal" title="Privacy Guarantee" updated="20 November 2026">
       <section>
-        <h2>Your family's data never reaches us</h2>
+        <h2>Our privacy guarantee</h2>
         <p>
-          Everything you type into Neevly — card titles, medicines, phone numbers, Wi-Fi
-          passwords, recipes and your family PIN — is processed only inside your own browser. We
-          have no accounts, no database and no server that receives this information. We do not
-          collect, store, sell or transmit it.
+          Everything you enter into Neevly — names, blood groups, allergies, medical history, medicines, addresses,
+          contacts and every household vault entry — is processed and saved only inside the browser on your own
+          device. Neevly has no accounts, no database and no server that receives this information. We do not collect,
+          store, sell or transmit it.
         </p>
       </section>
       <section>
-        <h2>How sharing works</h2>
+        <h2>Where your data is kept</h2>
+        <ul>
+          <li>
+            <strong>Emergency cards</strong> are saved in your browser's local storage on this device so they are there
+            next time you open the studio. Clearing your browser data deletes them.
+          </li>
+          <li>
+            <strong>The household vault</strong> is encrypted in your browser (AES-256) with your 8-digit password
+            before it is saved. Nobody, including Neevly, can open it without that password, and it cannot be reset.
+          </li>
+          <li>
+            <strong>Backup files (.neevly)</strong> are created on your device and downloaded to it. They contain your
+            emergency cards in readable form and the vault still encrypted. Keep them somewhere safe.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>What is open on purpose</h2>
         <p>
-          When you copy a private link, the card is packed into the part of the web address after
-          the “#”. Browsers do not send that part to any website, including ours. With a family PIN,
-          the card is encrypted in your browser first and can only be opened with that PIN. Anyone
-          you give both the link and the PIN to can read the card, so share them with care. A
-          4-digit PIN keeps casual eyes out; it is not meant for bank passwords or similar secrets.
+          Emergency ID cards and their QR codes are deliberately readable without a PIN so helpers can act fast. Anyone
+          who scans a printed card, sees a downloaded card image or receives a copied WhatsApp summary can read the
+          details on it. Keep passwords and other secrets in the locked vault, never on the emergency card.
         </p>
-        <p className="mt-3">
-          Copied WhatsApp summaries go to your device's clipboard. Once you paste them into WhatsApp
-          or another app, that app's own privacy terms apply.
+      </section>
+      <section>
+        <h2>When you choose to leave Neevly</h2>
+        <p>
+          The Buy Now button opens a Google search for that medicine's name in a new tab, so Google receives the
+          medicine name you clicked under{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+            Google's privacy policy
+          </a>
+          . Copied summaries go to your clipboard; once pasted into WhatsApp or another app, that app's own terms
+          apply. Email links open your own email app.
         </p>
       </section>
       <section>
@@ -65,7 +88,7 @@ function PrivacyPage() {
           <li>which buttons and links are clicked.</li>
         </ul>
         <p className="mt-3">
-          It never sees what you type into a card. Detailed data is kept for 90 days and daily
+          It never sees anything you type into Neevly. Detailed data is kept for 90 days and daily
           summaries for a year.
         </p>
       </section>
@@ -77,14 +100,14 @@ function PrivacyPage() {
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
             Google's privacy policy
           </a>
-          . No card content is ever part of that request.
+          . None of your family data is ever part of that request.
         </p>
       </section>
       <section>
-        <h2>Children and changes</h2>
+        <h2>Contact and changes</h2>
         <p>
-          Neevly is meant for families and is safe to use without sharing any personal details with
-          us. If this policy changes, we will update the date at the top of this page.
+          Questions about privacy? Write to <a href="mailto:support@neevly.care">support@neevly.care</a>. If this policy
+          changes, we will update the date at the top of this page.
         </p>
       </section>
     </LegalPage>

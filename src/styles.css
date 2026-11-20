@@ -66,6 +66,9 @@
   --color-espresso-soft: var(--espresso-soft);
   --color-bronze: var(--bronze);
   --color-bronze-soft: var(--bronze-soft);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-alert-foreground: var(--alert-foreground);
 }
 
 :root {
@@ -78,6 +81,9 @@
   --espresso-soft: oklch(0.423 0.025 48.1);
   --bronze: oklch(0.516 0.079 51.2);
   --bronze-soft: oklch(0.86 0.04 60);
+  --alert: oklch(0.5 0.14 28);
+  --alert-soft: oklch(0.955 0.024 30);
+  --alert-foreground: oklch(0.98 0.005 78.3);
 
   --background: var(--alabaster);
   --foreground: var(--espresso);
@@ -129,6 +135,10 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+  /* Senior Extra-Large mode scales every rem-based size */
+  html.senior-xl {
+    font-size: 125%;
   }
   body {
     background-color: var(--color-background);
@@ -220,13 +230,30 @@
   animation: pointer-nudge 1.8s ease-in-out infinite;
 }
 
-@keyframes line-grow {
+@keyframes progress-fill {
   from {
-    transform: scaleY(0);
+    transform: scaleX(0);
   }
   to {
-    transform: scaleY(1);
+    transform: scaleX(1);
   }
+}
+@utility animate-progress {
+  transform-origin: left;
+  animation: progress-fill var(--cycle, 8s) linear forwards;
+}
+
+@keyframes pointer-drop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+@utility animate-pointer {
+  animation: pointer-drop 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -239,7 +266,8 @@
     transition: none;
   }
   .animate-float,
-  .animate-nudge {
+  .animate-nudge,
+  .animate-pointer {
     animation: none;
   }
 }
@@ -264,5 +292,19 @@
   }
   .no-print {
     display: none !important;
+  }
+  html[data-print="wallet"] .print-sheet {
+    display: none !important;
+  }
+  html[data-print="wallet"] .print-card {
+    width: 148mm;
+    zoom: 0.58;
+  }
+  html[data-print="fridge"] .print-card {
+    width: 150mm;
+  }
+  .print-area * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

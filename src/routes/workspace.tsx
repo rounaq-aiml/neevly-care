@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { FamilyStudio } from "@/components/neevly/family-studio";
 import { SiteHeader } from "@/components/neevly/site-header";
-import { VaultWorkspace } from "@/components/neevly/vault-workspace";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Family Vault Workspace — Neevly" },
+      { title: "Family Vault & Card Studio — Neevly" },
       {
         name: "description",
         content:
-          "Build medicine schedules, emergency contacts, Wi-Fi guest cards and family recipes — privately, in your browser.",
+          "Create emergency health ID cards with QR codes for every family member, plus an 8-digit locked household vault — all on your device.",
       },
-      { property: "og:title", content: "Family Vault Workspace — Neevly" },
+      { property: "og:title", content: "Family Vault & Card Studio — Neevly" },
       {
         property: "og:description",
-        content: "The full-screen Neevly card maker. No sign-up, nothing uploaded.",
+        content: "Emergency ID cards, allergy alerts, medicine refills and a private vault. No sign-up, nothing uploaded.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,8 +29,7 @@ function WorkspacePage() {
     <div className="min-h-screen bg-alabaster">
       <SiteHeader />
       <main>
-        <h1 className="sr-only">Neevly Family Vault Workspace</h1>
-        <VaultWorkspace fullscreen />
+        <FamilyStudio />
       </main>
     </div>
   );

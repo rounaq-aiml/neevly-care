@@ -30,8 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 <!-- AGENT-MEMORY:BEGIN -->
-- Card logic (templates, PIN rules, WhatsApp text, link encoding) lives in `src/lib/vault.ts` with tests in `vault.test.ts` — keep it pure so rules stay testable.
-- Shared cards travel in the URL fragment of `/card#...`, PIN-locked ones AES-GCM encrypted in the browser — the fragment never reaches a server, which is the product's privacy promise.
-- No backend/database for card contents; workspace state is in-memory only.
-- Site components live in `src/components/neevly/`; brand/founder names and the SVG logo (`NeevlyLogo`, with a light tone for dark surfaces) live in `brand.tsx`; `public/favicon.svg` mirrors the logo.
+- Pure rules live in `src/lib/neevly/` (model, crypto, backup) with tests in `neevly.test.ts`; storage access only via `storage.ts` — keeps rules testable without a browser.
+- Zero-server: no backend/database. Members persist in localStorage; the household vault is AES-GCM encrypted (PBKDF2 from the 8-digit password) before saving — card data must never leave the device.
+- Emergency QR encodes plain text (not a URL) so any camera reads it offline; byte-capped in `emergencyQrText` to stay scannable.
+- `qrcode` and `html-to-image` are dynamically imported in the browser only — they must not load during SSR on the Worker.
+- Home (/) is storytelling only; all tools live in /workspace (`family-studio.tsx`).
+- Site components live in `src/components/neevly/`; brand name and the SVG logo (`NeevlyLogo`, light tone for dark surfaces) live in `brand.tsx`; `public/favicon.svg` mirrors the logo.
 <!-- AGENT-MEMORY:END -->

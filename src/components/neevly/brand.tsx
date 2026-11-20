@@ -1,8 +1,6 @@
 import { cn } from "@/lib/utils";
 
 export const BRAND_NAME = "Neevly";
-export const FOUNDER_NAME = "Rounaq Bag";
-export const FOUNDER_TITLE = "Founder";
 
 /**
  * Neevly logo: a house roof rising from a foundation line ("Neev"),
