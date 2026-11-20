@@ -7,4 +7,9 @@
 - [x] .neevly backup export/restore, on-device saving
 - [x] Senior XL, PNG download, fridge/wallet print, WhatsApp summary, button spacing
 - [x] Privacy/terms updated, tests, browser check
-- [ ] Replace placeholder reviews with real ones (waiting on user)
+- [ ] Anonymize sample card (Mr. X / +XXXX... / Mr. Y (Son) / XYZ_AA)
+- [ ] Dated medical history entries + report attachments (local + backup) + in QR
+- [ ] Home showcase: QR scan & redeem slide
+- [ ] Privacy pledge line in hero + workspace; email -> neevly.care@hotmail.com
+- [ ] Reviews: submission form (mailto) + passcode Manage Reviews (this browser only)
+- [ ] Vault AES-GCM confirm + SEO meta tags

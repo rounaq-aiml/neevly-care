@@ -20,6 +20,31 @@ export interface Medicine {
   timing: string;
 }
 
+/** A scan or PDF attached to a history entry. The file itself lives in the browser (IndexedDB). */
+export interface ReportRef {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+}
+
+export interface HistoryEntry {
+  id: string;
+  year: string;
+  condition: string;
+  hospital: string;
+  doctor: string;
+  reports: ReportRef[];
+}
+
+export const REPORT_MAX_BYTES = 8 * 1024 * 1024;
+export const REPORTS_PER_ENTRY = 5;
+export const REPORT_ACCEPT = "application/pdf,image/*";
+
+export function isAcceptedReport(type: string, size: number): boolean {
+  return (type === "application/pdf" || type.startsWith("image/")) && size > 0 && size <= REPORT_MAX_BYTES;
+}
+
 export interface Member {
   id: string;
   fullName: string;
@@ -30,7 +55,7 @@ export interface Member {
   address: string;
   allergies: Allergy[];
   conditions: string;
-  history: string;
+  history: HistoryEntry[];
   medicines: Medicine[];
 }
 
@@ -54,6 +79,10 @@ export const LIMITS = {
   reaction: 160,
   conditions: 600,
   history: 1500,
+  histYear: 12,
+  histCondition: 160,
+  histHospital: 100,
+  histDoctor: 80,
   medName: 80,
   medDose: 60,
   medTiming: 80,
@@ -77,27 +106,38 @@ export function newMember(relation = ""): Member {
     address: "",
     allergies: [],
     conditions: "",
-    history: "",
+    history: [],
     medicines: [],
   };
+}
+
+export function newHistoryEntry(): HistoryEntry {
+  return { id: uid(), year: "", condition: "", hospital: "", doctor: "", reports: [] };
+}
+
+function hist(year: string, condition: string, hospital: string, doctor: string): HistoryEntry {
+  return { id: uid(), year, condition, hospital, doctor, reports: [] };
 }
 
 export function exampleFamily(): Member[] {
   return [
     {
       id: uid(),
-      fullName: "Subrata Bag",
+      fullName: "Mr. X",
       relation: "Dad",
       bloodGroup: "B+",
-      emergencyContactName: "Rounaq (son)",
-      emergencyContactPhone: "+91 98310 44556",
-      address: "14/2 Lake Gardens, Kolkata 700045",
+      emergencyContactName: "Mr. Y (Son)",
+      emergencyContactPhone: "+XXXX...",
+      address: "XYZ_AA",
       allergies: [
         { id: uid(), allergen: "Penicillin", reaction: "Severe rash, throat swelling" },
         { id: uid(), allergen: "Sulfa drugs", reaction: "Hives" },
       ],
       conditions: "Type 2 diabetes, hypertension",
-      history: "2019 – Angioplasty (one stent), Apollo Kolkata\n2022 – Cataract surgery, left eye",
+      history: [
+        hist("2019", "Angioplasty (one stent)", "City Heart Hospital", "Dr. A"),
+        hist("2022", "Cataract surgery, left eye", "Eye Care Centre", "Dr. B"),
+      ],
       medicines: [
         { id: uid(), name: "Metformin 500mg", dose: "1 tablet", timing: "8:00 AM after breakfast" },
         { id: uid(), name: "Amlodipine 5mg", dose: "1 tablet", timing: "9:00 PM" },
@@ -106,15 +146,15 @@ export function exampleFamily(): Member[] {
     },
     {
       id: uid(),
-      fullName: "Mitali Bag",
+      fullName: "Mrs. X",
       relation: "Mom",
       bloodGroup: "O+",
-      emergencyContactName: "Rounaq (son)",
-      emergencyContactPhone: "+91 98310 44556",
-      address: "14/2 Lake Gardens, Kolkata 700045",
+      emergencyContactName: "Mr. Y (Son)",
+      emergencyContactPhone: "+XXXX...",
+      address: "XYZ_AA",
       allergies: [{ id: uid(), allergen: "Shellfish", reaction: "Breathing difficulty" }],
       conditions: "Hypothyroidism",
-      history: "2016 – Gallbladder removal",
+      history: [hist("2016", "Gallbladder removal", "General Hospital", "Dr. C")],
       medicines: [{ id: uid(), name: "Thyronorm 50mcg", dose: "1 tablet", timing: "Empty stomach, 6:30 AM" }],
     },
   ];
@@ -144,6 +184,22 @@ function filledAllergies(m: Member) {
 }
 function filledMeds(m: Member) {
   return m.medicines.filter((x) => x.name.trim());
+}
+
+/** History entries with any detail, oldest year first (undated entries last). */
+export function historyTimeline(m: Member): HistoryEntry[] {
+  return m.history
+    .filter((h) => h.year.trim() || h.condition.trim() || h.hospital.trim() || h.doctor.trim())
+    .map((h, i) => ({ h, i, y: parseInt(h.year.replace(/\D/g, "").slice(0, 4), 10) }))
+    .sort((a, b) => (Number.isNaN(a.y) ? 1e9 : a.y) - (Number.isNaN(b.y) ? 1e9 : b.y) || a.i - b.i)
+    .map((x) => x.h);
+}
+
+/** One line per history entry, e.g. "2019 Angioplasty — City Heart Hospital, Dr. A". */
+export function historyLine(h: HistoryEntry): string {
+  const where = [h.hospital.trim(), h.doctor.trim()].filter(Boolean).join(", ");
+  const what = [h.year.trim(), h.condition.trim()].filter(Boolean).join(" ");
+  return [what, where].filter(Boolean).join(" — ");
 }
 
 export function criticalAllergiesText(m: Member): string {
@@ -186,7 +242,7 @@ export function emergencyQrText(m: Member): { text: string; truncated: boolean }
     while (byteLength(text + "…") > QR_MAX_BYTES) text = text.slice(0, -1);
     return { text: `${text}…`, truncated };
   }
-  const history = m.history.trim();
+  const history = historyTimeline(m).map(historyLine).join("; ");
   if (history) {
     const full = `${head}\nHistory: ${history}`;
     if (byteLength(full) <= QR_MAX_BYTES) {
@@ -250,7 +306,7 @@ export function sanitizeMember(raw: unknown): Member {
       return { id: str(x.id, 40) || uid(), allergen: str(x.allergen, LIMITS.allergen), reaction: str(x.reaction, LIMITS.reaction) };
     }),
     conditions: str(r.conditions, LIMITS.conditions),
-    history: str(r.history, LIMITS.history),
+    history: sanitizeHistory(r.history),
     medicines: arr(r.medicines).slice(0, 50).map((a) => {
       const x = (a ?? {}) as { [K in keyof Medicine]?: unknown };
       return {
@@ -275,4 +331,41 @@ export function sanitizeVaultEntries(raw: unknown): VaultEntry[] {
       notes: str(x.notes, LIMITS.vaultNotes),
     };
   });
+}
+
+/** Turns "2019 – Angioplasty" style lines from older saves into dated entries. */
+function historyFromText(text: string): HistoryEntry[] {
+  return text
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const m = /^(\d{4})\s*[–—:-]?\s*(.*)$/.exec(line);
+      return hist(m ? m[1]! : "", (m ? m[2]! : line).slice(0, LIMITS.histCondition), "", "");
+    });
+}
+
+export function sanitizeHistory(raw: unknown): HistoryEntry[] {
+  if (typeof raw === "string") return historyFromText(raw.slice(0, LIMITS.history)).slice(0, 50);
+  return arr(raw).slice(0, 50).map((e) => {
+    const x = (e ?? {}) as { [K in keyof HistoryEntry]?: unknown };
+    return {
+      id: str(x.id, 40) || uid(),
+      year: str(x.year, LIMITS.histYear),
+      condition: str(x.condition, LIMITS.histCondition),
+      hospital: str(x.hospital, LIMITS.histHospital),
+      doctor: str(x.doctor, LIMITS.histDoctor),
+      reports: arr(x.reports).slice(0, REPORTS_PER_ENTRY).flatMap((r) => {
+        const y = (r ?? {}) as { [K in keyof ReportRef]?: unknown };
+        const id = str(y.id, 40);
+        if (!id) return [];
+        return [{ id, name: str(y.name, 120) || "Report", type: str(y.type, 80), size: Number(y.size) || 0 }];
+      }),
+    };
+  });
+}
+
+/** Every attached report id across the family, used to keep stored files in sync. */
+export function reportIds(members: Member[]): Set<string> {
+  return new Set(members.flatMap((m) => m.history.flatMap((h) => h.reports.map((r) => r.id))));
 }
