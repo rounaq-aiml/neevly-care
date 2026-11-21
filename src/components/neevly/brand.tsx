@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export const BRAND_NAME = "Neevly";
+export const CONTACT_EMAIL = "neevly.care@hotmail.com";
 
 /**
  * Neevly logo: a house roof rising from a foundation line ("Neev"),

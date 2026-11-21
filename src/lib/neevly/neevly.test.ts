@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { buildBackup, InvalidBackupError, parseBackup } from "./backup";
 import { deriveKey, encryptWithKey, newSalt, unlockBlob, WrongPasswordError } from "./crypto";
+import { parseReviewEmail, reviewMailto, checkPasscode, createPasscodeLock, type ReviewDraft } from "./reviews";
 import {
   BLOOD_GROUPS,
+  isAcceptedReport,
+  sanitizeMember,
   buyNowUrl,
   emergencyQrText,
   exampleFamily,
@@ -49,14 +52,70 @@ describe("Emergency QR", () => {
     const { text } = emergencyQrText(dad!);
     expect(text).toContain("Blood group: B+");
     expect(text).toContain("Penicillin");
-    expect(text).toContain("Subrata Bag");
+    expect(text).toContain("Mr. X");
   });
 
   it("stays within the scannable size limit", () => {
     const [dad] = exampleFamily();
-    const { text, truncated } = emergencyQrText({ ...dad!, history: "Surgery ".repeat(400) });
+    const { text, truncated } = emergencyQrText({
+      ...dad!,
+      history: Array.from({ length: 40 }, (_, i) => ({ id: `h${i}`, year: "2020", condition: "Major surgery ".repeat(6), hospital: "Hospital", doctor: "Dr. Z", reports: [] })),
+    });
     expect(truncated).toBe(true);
     expect(new TextEncoder().encode(text).length).toBeLessThanOrEqual(QR_MAX_BYTES);
+  });
+});
+
+describe("Sample card", () => {
+  it("is anonymised", () => {
+    const [dad] = exampleFamily();
+    expect(dad!.fullName).toBe("Mr. X");
+    expect(dad!.emergencyContactPhone).toBe("+XXXX...");
+    expect(dad!.emergencyContactName).toBe("Mr. Y (Son)");
+    expect(dad!.address).toBe("XYZ_AA");
+  });
+});
+
+describe("Medical history timeline", () => {
+  it("puts every dated entry with hospital and doctor into the QR", () => {
+    const [dad] = exampleFamily();
+    const { text } = emergencyQrText(dad!);
+    expect(text).toContain("History: 2019 Angioplasty (one stent) — City Heart Hospital, Dr. A; 2022 Cataract surgery, left eye — Eye Care Centre, Dr. B");
+  });
+
+  it("turns older one-line-per-event history into dated entries", () => {
+    const m = sanitizeMember({ fullName: "A", history: "2019 – Angioplasty\n2022 – Cataract surgery" });
+    expect(m.history.map((h) => [h.year, h.condition])).toEqual([
+      ["2019", "Angioplasty"],
+      ["2022", "Cataract surgery"],
+    ]);
+  });
+
+  it("accepts PDFs and photos up to 8 MB as reports", () => {
+    expect(isAcceptedReport("application/pdf", 8 * 1024 * 1024)).toBe(true);
+    expect(isAcceptedReport("image/jpeg", 1000)).toBe(true);
+    expect(isAcceptedReport("application/pdf", 8 * 1024 * 1024 + 1)).toBe(false);
+    expect(isAcceptedReport("text/plain", 1000)).toBe(false);
+  });
+});
+
+describe("Reviews", () => {
+  const draft: ReviewDraft = { name: "Asha K.", role: "Daughter", place: "Pune", kind: "Family", quote: "The card helped the ambulance team at once." };
+
+  it("emails a review to neevly.care@hotmail.com for verification", () => {
+    expect(reviewMailto(draft).startsWith("mailto:neevly.care@hotmail.com?subject=")).toBe(true);
+  });
+
+  it("reads the review back out of the verification email", () => {
+    const body = decodeURIComponent(reviewMailto(draft).split("&body=")[1]!);
+    expect(parseReviewEmail(body)).toEqual(draft);
+  });
+
+  it("Manage Reviews opens only with the exact passcode", async () => {
+    const lock = await createPasscodeLock("neev-2026", 1000);
+    expect(lock.hash).not.toContain("neev");
+    expect(await checkPasscode(lock, "neev-2026")).toBe(true);
+    expect(await checkPasscode(lock, "neev-2027")).toBe(false);
   });
 });
 
@@ -74,6 +133,12 @@ describe(".neevly backup", () => {
     const fam = exampleFamily();
     const restored = parseBackup(buildBackup(fam, null));
     expect(restored.members).toEqual(fam);
+  });
+
+  it("carries attached report files", () => {
+    const fam = exampleFamily();
+    const restored = parseBackup(buildBackup(fam, null, [{ id: "r1", type: "application/pdf", data: "JVBERi0=" }]));
+    expect(restored.reports).toEqual([{ id: "r1", type: "application/pdf", data: "JVBERi0=" }]);
   });
 
   it("rejects files that aren't Neevly backups", () => {

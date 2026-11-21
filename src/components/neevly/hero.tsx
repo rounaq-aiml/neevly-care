@@ -28,6 +28,9 @@ export function Hero() {
             first zero-server family emergency and memory system, ensuring blood groups, critical allergies, and medical
             histories are ready in one scan when resources cannot fail you.
           </p>
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-bronze/40 bg-alabaster/70 px-4 py-2 text-sm font-semibold text-bronze">
+            <ShieldCheck className="h-4 w-4 shrink-0" /> Your data remains with you — stored strictly on your device.
+          </p>
 
           <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-espresso/15 pt-6">
             {[

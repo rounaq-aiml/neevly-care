@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { HistoryEditor } from "./history-editor";
 import {
   BLOOD_GROUPS,
   buyNowUrl,
@@ -73,7 +74,7 @@ export function EmergencyEditor({ member: m, onChange, onDelete }: Props) {
     <div className="space-y-5">
       <Section title="Identity" hint="Shown on the front of the emergency card.">
         <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
-          <TextField id="full-name" label="Full name" value={m.fullName} max={LIMITS.name} placeholder="e.g. Subrata Bag" onChange={(v) => set("fullName", v)} />
+          <TextField id="full-name" label="Full name" value={m.fullName} max={LIMITS.name} placeholder="e.g. Mr. X" onChange={(v) => set("fullName", v)} />
           <TextField id="relation" label="Relation" value={m.relation} max={LIMITS.relation} placeholder="Dad" onChange={(v) => set("relation", v)} />
         </div>
         <div>
@@ -94,8 +95,8 @@ export function EmergencyEditor({ member: m, onChange, onDelete }: Props) {
           </Select>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextField id="ec-name" label="Emergency contact name" value={m.emergencyContactName} max={LIMITS.name} placeholder="Rounaq (son)" onChange={(v) => set("emergencyContactName", v)} />
-          <TextField id="ec-phone" label="Emergency contact number" type="tel" value={m.emergencyContactPhone} max={LIMITS.phone} placeholder="+91 98310 44556" onChange={(v) => set("emergencyContactPhone", v)} />
+          <TextField id="ec-name" label="Emergency contact name" value={m.emergencyContactName} max={LIMITS.name} placeholder="Mr. Y (Son)" onChange={(v) => set("emergencyContactName", v)} />
+          <TextField id="ec-phone" label="Emergency contact number" type="tel" value={m.emergencyContactPhone} max={LIMITS.phone} placeholder="+XXXX..." onChange={(v) => set("emergencyContactPhone", v)} />
         </div>
         <div>
           <Label htmlFor="address" className="text-sm font-semibold">
@@ -133,13 +134,7 @@ export function EmergencyEditor({ member: m, onChange, onDelete }: Props) {
           </Label>
           <Textarea id="conditions" value={m.conditions} maxLength={LIMITS.conditions} rows={2} placeholder="Type 2 diabetes, hypertension" onChange={(e) => set("conditions", e.target.value)} className="mt-1.5 border-espresso/25 bg-alabaster text-base md:text-sm" />
         </div>
-        <div>
-          <Label htmlFor="history" className="text-sm font-semibold">
-            Full medical history
-          </Label>
-          <Textarea id="history" value={m.history} maxLength={LIMITS.history} rows={4} placeholder={"2019 – Angioplasty, Apollo Kolkata\n2022 – Cataract surgery"} onChange={(e) => set("history", e.target.value)} className="mt-1.5 border-espresso/25 bg-alabaster text-base md:text-sm" />
-          <p className="mt-1 text-xs text-muted-foreground">One event per line, newest last.</p>
-        </div>
+        <HistoryEditor entries={m.history} onChange={(h) => set("history", h)} />
       </Section>
 
       <Section title="Daily medicine stack" hint="Tap Buy Now to search for a refill in a new tab.">

@@ -1,9 +1,10 @@
 import { cn } from "@/lib/utils";
-import type { Member } from "@/lib/neevly/model";
+import { historyTimeline, type Member } from "@/lib/neevly/model";
 
 /** Full medical profile beneath the ID card — part of the fridge copy. */
 export function ProfileSheet({ member: m, className }: { member: Member; className?: string }) {
   const meds = m.medicines.filter((x) => x.name.trim());
+  const history = historyTimeline(m);
   return (
     <div className={cn("rounded-2xl border-2 border-espresso/80 bg-card p-6 text-espresso", className)}>
       <p className="eyebrow">Full medical profile</p>
@@ -35,7 +36,26 @@ export function ProfileSheet({ member: m, className }: { member: Member; classNa
           </div>
           <div>
             <h4 className="font-display text-lg font-semibold">Medical history</h4>
-            <p className="mt-1 whitespace-pre-line break-words text-espresso-soft">{m.history.trim() || "None listed."}</p>
+            {history.length ? (
+              <ol className="mt-2 space-y-2 border-l-2 border-bronze/40 pl-4">
+                {history.map((h) => (
+                  <li key={h.id} className="break-words">
+                    <span className="font-display font-semibold text-bronze">{h.year.trim() || "—"}</span>{" "}
+                    <span className="font-semibold">{h.condition.trim()}</span>
+                    {(h.hospital.trim() || h.doctor.trim()) && (
+                      <span className="block text-sm text-espresso-soft">{[h.hospital.trim(), h.doctor.trim()].filter(Boolean).join(" · ")}</span>
+                    )}
+                    {h.reports.length > 0 && (
+                      <span className="block text-xs text-muted-foreground">
+                        {h.reports.length} report{h.reports.length === 1 ? "" : "s"} on file
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-1 text-espresso-soft">None listed.</p>
+            )}
           </div>
         </div>
       </div>

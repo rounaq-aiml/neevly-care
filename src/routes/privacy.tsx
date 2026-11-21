@@ -13,9 +13,11 @@ export const Route = createFileRoute("/privacy")({
       },
       { property: "og:title", content: "Privacy Guarantee — Neevly" },
       { property: "og:description", content: "Your family's details never reach any Neevly server." },
+      { property: "og:url", content: "https://neevly-care.lovable.app/privacy" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://neevly-care.lovable.app/privacy" }],
   }),
   component: PrivacyPage,
 });
@@ -45,7 +47,12 @@ function PrivacyPage() {
           </li>
           <li>
             <strong>Backup files (.neevly)</strong> are created on your device and downloaded to it. They contain your
-            emergency cards in readable form and the vault still encrypted. Keep them somewhere safe.
+            emergency cards and attached reports in readable form and the vault still encrypted. Keep them somewhere
+            safe.
+          </li>
+          <li>
+            <strong>Attached report scans and PDFs</strong> are saved in this browser's on-device file storage
+            (IndexedDB), never uploaded. They are not part of the QR code; only the dated history entries are.
           </li>
         </ul>
       </section>
@@ -106,7 +113,7 @@ function PrivacyPage() {
       <section>
         <h2>Contact and changes</h2>
         <p>
-          Questions about privacy? Write to <a href="mailto:support@neevly.care">support@neevly.care</a>. If this policy
+          Questions about privacy? Write to <a href="mailto:neevly.care@hotmail.com">neevly.care@hotmail.com</a>. If this policy
           changes, we will update the date at the top of this page.
         </p>
       </section>

@@ -23,9 +23,11 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Blood groups, critical allergies and medical histories, ready in one scan. Zero servers, zero leaks.",
       },
+      { property: "og:url", content: "https://neevly-care.lovable.app" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://neevly-care.lovable.app" }],
   }),
   component: Index,
 });

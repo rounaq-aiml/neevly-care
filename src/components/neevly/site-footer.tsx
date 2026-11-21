@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 
-import { BrandMark } from "./brand";
-
-const EMAIL = "support@neevly.care";
+import { BrandMark, CONTACT_EMAIL as EMAIL } from "./brand";
 const link = "text-sm text-alabaster/80 underline-offset-4 transition-colors hover:text-bronze-soft hover:underline";
 
 export function SiteFooter() {

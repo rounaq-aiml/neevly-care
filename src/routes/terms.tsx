@@ -12,9 +12,11 @@ export const Route = createFileRoute("/terms")({
       },
       { property: "og:title", content: "Terms of Use — Neevly" },
       { property: "og:description", content: "Plain-language terms for Neevly family cards." },
+      { property: "og:url", content: "https://neevly-care.lovable.app/terms" },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://neevly-care.lovable.app/terms" }],
   }),
   component: TermsPage,
 });

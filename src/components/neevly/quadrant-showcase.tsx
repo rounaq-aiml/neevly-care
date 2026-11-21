@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, Check, FileLock2, QrCode, ShieldHalf, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, FileLock2, QrCode, ScanLine, ShieldHalf, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 const CYCLE_MS = 8000;
 
-const QUADRANTS = [
+interface Slide {
+  icon: typeof QrCode;
+  kicker: string;
+  label?: string;
+  numbered?: boolean;
+  title: string;
+  body: string;
+  points: string[];
+  stat: [string, string];
+}
+
+const QUADRANTS: Slide[] = [
   {
     icon: QrCode,
     kicker: "Instant Emergency QR Identity",
@@ -54,6 +65,21 @@ const QUADRANTS = [
     ],
     stat: ["0 bytes", "of family data on any server"],
   },
+  {
+    icon: ScanLine,
+    kicker: "Emergency QR Redemption — Scan with Any Phone",
+    label: "How to scan",
+    numbered: true,
+    title: "Point any camera. Read everything. Zero PIN.",
+    body: "In an emergency, anyone nearby — a paramedic, a nurse, a neighbour — can redeem the card in seconds with the phone already in their pocket. The full emergency profile is written inside the QR code itself, so it opens even with no signal and no Neevly app.",
+    points: [
+      "Open the normal camera app on any iPhone or Android phone",
+      "Hold it over the QR code on the wallet card, fridge copy or saved image",
+      "Tap the text that pops up — name, blood group, allergies, medicines and history appear instantly",
+      "No PIN, no app, no internet, no sign-in — then call the emergency contact listed",
+    ],
+    stat: ["0 PIN", "needed to read the card"],
+  },
 ];
 
 export function QuadrantShowcase() {
@@ -79,8 +105,8 @@ export function QuadrantShowcase() {
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="max-w-2xl">
           <p className="eyebrow">How Neevly protects your family</p>
-          <h2 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Four pillars, one calm system.</h2>
-          <p className="mt-4 text-lg text-espresso-soft">The tour plays on its own — or tap any pillar to explore it.</p>
+          <h2 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Four pillars, one scan, one calm system.</h2>
+          <p className="mt-4 text-lg text-espresso-soft">The tour plays on its own — or tap any pillar, or see how to scan a card.</p>
         </div>
 
         <div
@@ -103,6 +129,7 @@ export function QuadrantShowcase() {
                   aria-controls="pillar-panel"
                   onClick={() => setActive(i)}
                   className={cn(
+                    i === QUADRANTS.length - 1 && QUADRANTS.length % 2 === 1 && "col-span-2 min-h-36",
                     "relative flex min-h-44 flex-col justify-between overflow-hidden rounded-2xl border-2 p-5 text-left transition-all duration-500",
                     on ? "border-espresso bg-espresso text-alabaster shadow-lift" : "border-espresso/15 bg-beige text-espresso hover:border-espresso/40",
                   )}
@@ -111,7 +138,7 @@ export function QuadrantShowcase() {
                     <span className={cn("grid h-11 w-11 place-items-center rounded-full border", on ? "border-alabaster/30 bg-bronze text-alabaster" : "border-espresso/20 bg-alabaster text-bronze")}>
                       <QIcon className="h-5 w-5" />
                     </span>
-                    <span className={cn("font-display text-sm font-semibold", on ? "text-bronze-soft" : "text-bronze")}>0{i + 1}</span>
+                    <span className={cn("font-display text-sm font-semibold", on ? "text-bronze-soft" : "text-bronze")}>{item.label ? "Scan" : `0${i + 1}`}</span>
                   </span>
                   <span className="mt-4 block font-display text-lg font-semibold leading-snug">{item.kicker}</span>
                   {on && (
@@ -143,16 +170,16 @@ export function QuadrantShowcase() {
                 <Icon className="h-6 w-6" />
               </span>
               <p className="eyebrow">
-                Pillar 0{active + 1} · {q.kicker}
+                {q.label ?? `Pillar 0${active + 1}`} · {q.kicker}
               </p>
             </div>
             <h3 className="mt-5 text-3xl font-semibold leading-tight md:text-4xl">{q.title}</h3>
             <p className="mt-4 text-lg leading-relaxed text-espresso-soft">{q.body}</p>
             <ul className="mt-6 space-y-3">
-              {q.points.map((p) => (
+              {q.points.map((p, n) => (
                 <li key={p} className="flex gap-3">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-espresso text-alabaster">
-                    <Check className="h-3.5 w-3.5" />
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-espresso text-xs font-bold text-alabaster">
+                    {q.numbered ? n + 1 : <Check className="h-3.5 w-3.5" />}
                   </span>
                   <span className="text-espresso">{p}</span>
                 </li>

@@ -82,19 +82,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Neevly — Your Family's Private Second Brain" },
+      { title: "Neevly — Zero-Server Family Emergency & Memory System" },
       {
         name: "description",
-        content: "Zero-server family cards for medicines, contacts, Wi-Fi and recipes.",
+        content:
+          "Emergency health ID cards with offline QR codes, allergy alerts, medical history and an encrypted household vault — stored only on your device.",
       },
       { name: "author", content: "Neevly" },
-      { property: "og:title", content: "Neevly — Your Family's Private Second Brain" },
+      { name: "theme-color", content: "#FAF8F5" },
+      { name: "robots", content: "index, follow" },
+      { property: "og:title", content: "Neevly — Zero-Server Family Emergency & Memory System" },
       {
         property: "og:description",
-        content: "Zero-server family cards for medicines, contacts, Wi-Fi and recipes.",
+        content: "Emergency health ID cards with offline QR codes, stored only on your family's device.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Neevly" },
+      { property: "og:locale", content: "en_IN" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Neevly",
+          url: "https://neevly-care.lovable.app",
+          logo: "https://neevly-care.lovable.app/favicon.svg",
+          email: "neevly.care@hotmail.com",
+        }),
+      },
     ],
     links: [
       {

@@ -17,9 +17,11 @@ export const Route = createFileRoute("/workspace")({
         property: "og:description",
         content: "Emergency ID cards, allergy alerts, medicine refills and a private vault. No sign-up, nothing uploaded.",
       },
+      { property: "og:url", content: "https://neevly-care.lovable.app/workspace" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://neevly-care.lovable.app/workspace" }],
   }),
   component: WorkspacePage,
 });

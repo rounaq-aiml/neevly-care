@@ -8,6 +8,7 @@ import {
   Lock,
   Plus,
   Printer,
+  ShieldCheck,
   Sparkles,
   Type,
   Upload,
@@ -30,19 +31,28 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { backupFilename, buildBackup, InvalidBackupError, parseBackup } from "@/lib/neevly/backup";
-import type { EncryptedBlob } from "@/lib/neevly/crypto";
-import { emergencyQrText, exampleFamily, memberLabel, newMember, whatsappSummary, type Member } from "@/lib/neevly/model";
-import { storage } from "@/lib/neevly/storage";
+import { backupFilename, buildBackup, InvalidBackupError, parseBackup, type BackupReport } from "@/lib/neevly/backup";
+import { fromB64, type EncryptedBlob } from "@/lib/neevly/crypto";
+import { emergencyQrText, exampleFamily, memberLabel, newMember, reportIds, whatsappSummary, type Member } from "@/lib/neevly/model";
+import { reportFiles, storage } from "@/lib/neevly/storage";
 import { EmergencyEditor } from "./emergency-editor";
 import { EmergencyIdCard } from "./emergency-id-card";
 import { HouseholdVault } from "./household-vault";
 import { ProfileSheet } from "./profile-sheet";
 
-type Pending = { members: Member[]; vault: EncryptedBlob | null; exportedAt: string };
+type Pending = { members: Member[]; vault: EncryptedBlob | null; exportedAt: string; reports: BackupReport[] };
+
+function blobToBase64(b: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(b);
+  });
+}
 
 function isBlank(m: Member) {
-  return !m.fullName.trim() && !m.allergies.length && !m.medicines.length && !m.conditions.trim() && !m.history.trim();
+  return !m.fullName.trim() && !m.allergies.length && !m.medicines.length && !m.conditions.trim() && !m.history.length;
 }
 
 export function FamilyStudio() {
@@ -67,7 +77,11 @@ export function FamilyStudio() {
   }, []);
 
   useEffect(() => {
-    if (members) storage.saveMembers(members);
+    if (!members) return;
+    storage.saveMembers(members);
+    // Tidy away report files that no history entry uses any more.
+    const t = setTimeout(() => void reportFiles.prune(reportIds(members)).catch(() => undefined), 3000);
+    return () => clearTimeout(t);
   }, [members]);
 
   useEffect(() => {
@@ -111,15 +125,24 @@ export function FamilyStudio() {
     storage.saveVault(b);
   }
 
-  function exportBackup() {
-    const text = buildBackup(members!, vault);
+  async function exportBackup() {
+    const reports: BackupReport[] = [];
+    for (const m of members!) {
+      for (const h of m.history) {
+        for (const r of h.reports) {
+          const blob = await reportFiles.load(r.id).catch(() => null);
+          if (blob) reports.push({ id: r.id, type: blob.type || r.type, data: await blobToBase64(blob) });
+        }
+      }
+    }
+    const text = buildBackup(members!, vault, reports);
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = backupFilename();
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success(`Backup saved — ${members!.length} member${members!.length === 1 ? "" : "s"}${vault ? " and the locked vault" : ""}.`);
+    toast.success(`Backup saved — ${members!.length} member${members!.length === 1 ? "" : "s"}${reports.length ? `, ${reports.length} report${reports.length === 1 ? "" : "s"}` : ""}${vault ? " and the locked vault" : ""}.`);
   }
 
   async function onPickFile(file: File | undefined) {
@@ -132,8 +155,17 @@ export function FamilyStudio() {
     }
   }
 
-  function applyRestore() {
+  async function applyRestore() {
     if (!pendingRestore) return;
+    let failed = 0;
+    for (const r of pendingRestore.reports) {
+      try {
+        await reportFiles.save(r.id, new Blob([fromB64(r.data) as BlobPart], { type: r.type }));
+      } catch {
+        failed++;
+      }
+    }
+    if (failed) toast.error(`${failed} report file${failed === 1 ? "" : "s"} couldn't be saved — storage may be full.`);
     const list = pendingRestore.members.length ? pendingRestore.members : [newMember("Me")];
     setMembers(list);
     setActiveId(list[0]!.id);
@@ -186,6 +218,9 @@ export function FamilyStudio() {
           <div>
             <p className="eyebrow">Family Vault & Card Studio</p>
             <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Your family, ready for any emergency.</h1>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-bronze">
+              <ShieldCheck className="h-4 w-4" /> Your data remains with you — stored strictly on your device.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="senior-xl" className="flex h-11 cursor-pointer items-center gap-3 rounded-full border border-espresso/20 px-4 text-sm font-semibold">
@@ -195,7 +230,7 @@ export function FamilyStudio() {
             <Button variant="quiet" className="h-11 px-5" onClick={() => fileRef.current?.click()}>
               <Upload /> Restore Backup
             </Button>
-            <Button variant="hero" className="h-11 px-5" onClick={exportBackup}>
+            <Button variant="hero" className="h-11 px-5" onClick={() => void exportBackup()}>
               <FileDown /> Export Family Backup (.neevly)
             </Button>
             <input ref={fileRef} type="file" accept=".neevly,application/json" className="sr-only" aria-label="Choose a Neevly backup file" onChange={(e) => onPickFile(e.target.files?.[0])} />
@@ -313,6 +348,7 @@ export function FamilyStudio() {
             <AlertDialogTitle>Restore this backup?</AlertDialogTitle>
             <AlertDialogDescription>
               It holds {pendingRestore?.members.length ?? 0} family member{pendingRestore?.members.length === 1 ? "" : "s"}
+              {pendingRestore?.reports.length ? `, ${pendingRestore.reports.length} attached report${pendingRestore.reports.length === 1 ? "" : "s"}` : ""}
               {pendingRestore?.vault ? " and a locked household vault" : ""}
               {pendingRestore?.exportedAt ? `, saved on ${new Date(pendingRestore.exportedAt).toLocaleDateString()}` : ""}. It will
               replace what is on this device now.
@@ -320,7 +356,7 @@ export function FamilyStudio() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={applyRestore}>Restore backup</AlertDialogAction>
+            <AlertDialogAction onClick={() => void applyRestore()}>Restore backup</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
