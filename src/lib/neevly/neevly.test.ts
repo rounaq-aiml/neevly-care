@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { bumpStat, emptyStats, sanitizeStats, STAT_KEYS } from "./local-stats";
 import { buildBackup, InvalidBackupError, parseBackup } from "./backup";
 import { deriveKey, encryptWithKey, newSalt, unlockBlob, WrongPasswordError } from "./crypto";
 import { parseReviewEmail, reviewMailto, checkPasscode, createPasscodeLock, type ReviewDraft } from "./reviews";
@@ -144,5 +145,24 @@ describe(".neevly backup", () => {
   it("rejects files that aren't Neevly backups", () => {
     expect(() => parseBackup('{"hello":1}')).toThrow(InvalidBackupError);
     expect(() => parseBackup("not json")).toThrow(InvalidBackupError);
+  });
+});
+
+describe("Local-only usage counts", () => {
+  it("counts history entries, report attempts and review submissions as plain numbers", () => {
+    let st = emptyStats();
+    st = bumpStat(st, "historyEntriesAdded");
+    st = bumpStat(st, "reportAttachAttempts", 3);
+    st = bumpStat(st, "reviewSubmissions");
+    expect(st.historyEntriesAdded).toBe(1);
+    expect(st.reportAttachAttempts).toBe(3);
+    expect(st.reviewSubmissions).toBe(1);
+  });
+
+  it("never keeps anything but the known number fields", () => {
+    const st = sanitizeStats({ historyEntriesAdded: 2, condition: "Angioplasty", reviewSubmissions: "Great app" });
+    expect(Object.keys(st).sort()).toEqual([...STAT_KEYS].sort());
+    expect(Object.values(st).every((v) => typeof v === "number")).toBe(true);
+    expect(st.reviewSubmissions).toBe(0);
   });
 });

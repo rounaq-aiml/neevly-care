@@ -7,9 +7,12 @@
 - [x] .neevly backup export/restore, on-device saving
 - [x] Senior XL, PNG download, fridge/wallet print, WhatsApp summary, button spacing
 - [x] Privacy/terms updated, tests, browser check
-- [ ] Anonymize sample card (Mr. X / +XXXX... / Mr. Y (Son) / XYZ_AA)
+- [x] Anonymize sample card (Mr. X / +XXXX... / Mr. Y (Son) / XYZ_AA)
 - [ ] Dated medical history entries + report attachments (local + backup) + in QR
-- [ ] Home showcase: QR scan & redeem slide
-- [ ] Privacy pledge line in hero + workspace; email -> neevly.care@hotmail.com
-- [ ] Reviews: submission form (mailto) + passcode Manage Reviews (this browser only)
-- [ ] Vault AES-GCM confirm + SEO meta tags
+- [x] Home showcase: QR scan & redeem slide
+- [x] Privacy pledge line in hero + workspace; email -> neevly.care@hotmail.com
+- [x] Reviews: submission form (mailto) + passcode Manage Reviews (this browser only)
+- [x] Vault AES-GCM confirm + SEO meta tags
+- [ ] Fix report uploads (appear on entry, stay local, backup/restore)
+- [ ] Local-only usage counts (history entries, report attempts, review submissions) — numbers only
+- [ ] AI review checker in Manage Reviews (missing verification details + summary), locked by REVIEW_MANAGER_PASSCODE

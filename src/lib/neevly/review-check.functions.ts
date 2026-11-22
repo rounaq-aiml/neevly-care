@@ -27,9 +27,10 @@ export const checkReviewWithAi = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }): Promise<ReviewCheckResult> => {
-    // Optional lock: when the owner saves REVIEW_MANAGER_PASSCODE, only matching requests run.
+    // Locked: only requests carrying the owner's private passcode run (fails closed if it isn't set).
     const required = process.env["REVIEW_MANAGER_PASSCODE"];
-    if (required && !sameText(data.passcode ?? "", required)) {
+    if (!required) return { ok: false, error: "locked", message: "The AI check isn't set up yet." };
+    if (!sameText(data.passcode ?? "", required)) {
       return { ok: false, error: "locked", message: "That passcode doesn't unlock the AI check." };
     }
 

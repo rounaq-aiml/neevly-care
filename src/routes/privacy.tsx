@@ -54,6 +54,10 @@ function PrivacyPage() {
             <strong>Attached report scans and PDFs</strong> are saved in this browser's on-device file storage
             (IndexedDB), never uploaded. They are not part of the QR code; only the dated history entries are.
           </li>
+          <li>
+            <strong>Usage counts</strong> — how many history entries were added, report attachments tried and reviews
+            submitted — are plain numbers kept in this browser only. They never include what you typed or uploaded.
+          </li>
         </ul>
       </section>
       <section>
@@ -74,6 +78,12 @@ function PrivacyPage() {
           </a>
           . Copied summaries go to your clipboard; once pasted into WhatsApp or another app, that app's own terms
           apply. Email links open your own email app.
+        </p>
+        <p className="mt-3">
+          Reviews are sent by your own email app to neevly.care@hotmail.com and published only after a person verifies
+          them. When the site owner uses the optional AI verification helper, only the pasted review text is sent to an
+          AI service through Lovable to list missing details and summarise it. No family or health data is ever part of
+          that request.
         </p>
       </section>
       <section>

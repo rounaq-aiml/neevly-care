@@ -31,7 +31,10 @@ use the editor.
 
 <!-- AGENT-MEMORY:BEGIN -->
 - Pure rules live in `src/lib/neevly/` (model, crypto, backup) with tests in `neevly.test.ts`; storage access only via `storage.ts` — keeps rules testable without a browser.
-- Zero-server: no backend/database. Members persist in localStorage; the household vault is AES-GCM encrypted (PBKDF2 from the 8-digit password) before saving — card data must never leave the device.
+- Zero-server for family data: members persist in localStorage, report files in IndexedDB (`reportFiles` in storage.ts), the household vault is AES-GCM encrypted (PBKDF2 from the 8-digit password) — card and health data must never leave the device.
+- The only server call is the AI review check (`review-check.functions.ts`, AI Gateway); it fails closed unless the caller sends the `REVIEW_MANAGER_PASSCODE` secret, so strangers can't spend credits.
+- Report uploads update members with functional patches (`onPatch`), never a captured member — uploads finish after an await and must not overwrite edits made meanwhile.
+- Usage analytics are local-only number counters (`local-stats.ts`, `countLocally`) — never store typed or uploaded content in them.
 - Emergency QR encodes plain text (not a URL) so any camera reads it offline; byte-capped in `emergencyQrText` to stay scannable.
 - `qrcode` and `html-to-image` are dynamically imported in the browser only — they must not load during SSR on the Worker.
 - Home (/) is storytelling only; all tools live in /workspace (`family-studio.tsx`).
