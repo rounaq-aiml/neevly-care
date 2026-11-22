@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { CalendarClock, Eye, FileText, Paperclip, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,7 +13,7 @@ import {
   uid,
   type HistoryEntry,
 } from "@/lib/neevly/model";
-import { reportFiles } from "@/lib/neevly/storage";
+import { countLocally, reportFiles } from "@/lib/neevly/storage";
 
 const input = "h-10 border-espresso/25 bg-alabaster";
 
@@ -36,27 +36,37 @@ export async function openReport(id: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+type EntryPatch = (fn: (h: HistoryEntry) => HistoryEntry) => void;
+
 function EntryRow({
   entry: h,
   index: i,
-  onChange,
+  onPatch,
   onRemove,
 }: {
   entry: HistoryEntry;
   index: number;
-  onChange: (h: HistoryEntry) => void;
+  onPatch: EntryPatch;
   onRemove: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const set = (patch: Partial<HistoryEntry>) => onChange({ ...h, ...patch });
+  const [busy, setBusy] = useState(false);
+  // Functional updates, so typing during a slow upload is never overwritten.
+  const set = (patch: Partial<HistoryEntry>) => onPatch((cur) => ({ ...cur, ...patch }));
 
-  async function attach(files: FileList | null) {
+  async function attach(list: FileList | null) {
+    // Copy the files out before clearing the picker — clearing empties the live FileList.
+    const files = Array.from(list ?? []);
     if (fileRef.current) fileRef.current.value = "";
-    if (!files?.length) return;
-    const room = REPORTS_PER_ENTRY - h.reports.length;
-    const added = [];
-    for (const f of Array.from(files).slice(0, room)) {
+    if (!files.length) return;
+    countLocally("reportAttachAttempts", files.length);
+    const room = Math.max(0, REPORTS_PER_ENTRY - h.reports.length);
+    const added: HistoryEntry["reports"] = [];
+    let rejected = 0;
+    setBusy(true);
+    for (const f of files.slice(0, room)) {
       if (!isAcceptedReport(f.type, f.size)) {
+        rejected++;
         toast.error(`${f.name}: use a PDF or photo up to 8 MB.`);
         continue;
       }
@@ -68,16 +78,19 @@ function EntryRow({
         toast.error(`Couldn't save ${f.name} on this device — storage may be full.`);
       }
     }
+    setBusy(false);
+    countLocally("reportsRejected", rejected);
+    countLocally("reportsSaved", added.length);
     if (files.length > room) toast.message(`Up to ${REPORTS_PER_ENTRY} reports per entry.`);
     if (added.length) {
-      set({ reports: [...h.reports, ...added] });
+      onPatch((cur) => ({ ...cur, reports: [...cur.reports, ...added].slice(0, REPORTS_PER_ENTRY) }));
       toast.success(`${added.length} report${added.length === 1 ? "" : "s"} saved on this device.`);
     }
   }
 
   function detach(id: string) {
     void reportFiles.remove(id).catch(() => undefined);
-    set({ reports: h.reports.filter((r) => r.id !== id) });
+    onPatch((cur) => ({ ...cur, reports: cur.reports.filter((r) => r.id !== id) }));
   }
 
   return (
@@ -112,15 +125,21 @@ function EntryRow({
         </ul>
       )}
 
-      <Button type="button" variant="quiet" size="sm" className="mt-2 h-9 px-4" disabled={h.reports.length >= REPORTS_PER_ENTRY} onClick={() => fileRef.current?.click()}>
-        <Paperclip /> Attach Report Scan / PDF
+      <Button type="button" variant="quiet" size="sm" className="mt-2 h-9 px-4" disabled={busy || h.reports.length >= REPORTS_PER_ENTRY} onClick={() => fileRef.current?.click()}>
+        <Paperclip /> {busy ? "Saving report…" : "Attach Report Scan / PDF"}
       </Button>
       <input ref={fileRef} type="file" multiple accept={REPORT_ACCEPT} className="sr-only" aria-label={`Attach report to history entry ${i + 1}`} onChange={(e) => void attach(e.target.files)} />
     </li>
   );
 }
 
-export function HistoryEditor({ entries, onChange }: { entries: HistoryEntry[]; onChange: (e: HistoryEntry[]) => void }) {
+export function HistoryEditor({
+  entries,
+  onPatch,
+}: {
+  entries: HistoryEntry[];
+  onPatch: (fn: (e: HistoryEntry[]) => HistoryEntry[]) => void;
+}) {
   return (
     <div>
       <p className="flex items-center gap-2 text-sm font-semibold">
@@ -133,15 +152,18 @@ export function HistoryEditor({ entries, onChange }: { entries: HistoryEntry[]; 
             key={h.id}
             entry={h}
             index={i}
-            onChange={(next) => onChange(entries.map((x) => (x.id === h.id ? next : x)))}
+            onPatch={(fn) => onPatch((list) => list.map((x) => (x.id === h.id ? fn(x) : x)))}
             onRemove={() => {
               for (const r of h.reports) void reportFiles.remove(r.id).catch(() => undefined);
-              onChange(entries.filter((x) => x.id !== h.id));
+              onPatch((list) => list.filter((x) => x.id !== h.id));
             }}
           />
         ))}
       </ul>
-      <Button type="button" variant="quiet" size="sm" className="mt-3 h-9 px-4" onClick={() => onChange([...entries, newHistoryEntry()])}>
+      <Button type="button" variant="quiet" size="sm" className="mt-3 h-9 px-4" onClick={() => {
+          countLocally("historyEntriesAdded");
+          onPatch((list) => [...list, newHistoryEntry()]);
+        }}>
         <Plus /> Add history entry
       </Button>
     </div>

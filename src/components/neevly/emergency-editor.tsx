@@ -60,10 +60,12 @@ function TextField({
 interface Props {
   member: Member;
   onChange: (m: Member) => void;
+  /** Functional update for changes that finish after an await (report uploads). */
+  onPatch: (fn: (m: Member) => Member) => void;
   onDelete: () => void;
 }
 
-export function EmergencyEditor({ member: m, onChange, onDelete }: Props) {
+export function EmergencyEditor({ member: m, onChange, onPatch, onDelete }: Props) {
   const set = <K extends keyof Member>(k: K, v: Member[K]) => onChange({ ...m, [k]: v });
   const setAllergy = (id: string, patch: Partial<Allergy>) =>
     set("allergies", m.allergies.map((a) => (a.id === id ? { ...a, ...patch } : a)));
@@ -134,7 +136,7 @@ export function EmergencyEditor({ member: m, onChange, onDelete }: Props) {
           </Label>
           <Textarea id="conditions" value={m.conditions} maxLength={LIMITS.conditions} rows={2} placeholder="Type 2 diabetes, hypertension" onChange={(e) => set("conditions", e.target.value)} className="mt-1.5 border-espresso/25 bg-alabaster text-base md:text-sm" />
         </div>
-        <HistoryEditor entries={m.history} onChange={(h) => set("history", h)} />
+        <HistoryEditor entries={m.history} onPatch={(fn) => onPatch((cur) => ({ ...cur, history: fn(cur.history) }))} />
       </Section>
 
       <Section title="Daily medicine stack" hint="Tap Buy Now to search for a refill in a new tab.">

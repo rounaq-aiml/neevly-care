@@ -74,14 +74,12 @@ export function FamilyStudio() {
     setActiveId(list[0]!.id);
     setVault(storage.loadVault());
     setSeniorXl(storage.loadSeniorXl());
+    // Tidy away report files no saved history entry points to (e.g. from an interrupted upload).
+    void reportFiles.prune(reportIds(list)).catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    if (!members) return;
-    storage.saveMembers(members);
-    // Tidy away report files that no history entry uses any more.
-    const t = setTimeout(() => void reportFiles.prune(reportIds(members)).catch(() => undefined), 3000);
-    return () => clearTimeout(t);
+    if (members) storage.saveMembers(members);
   }, [members]);
 
   useEffect(() => {
@@ -97,6 +95,8 @@ export function FamilyStudio() {
   const qr = emergencyQrText(active);
 
   const updateActive = (m: Member) => setMembers((list) => list!.map((x) => (x.id === m.id ? m : x)));
+  const patchMember = (id: string, fn: (m: Member) => Member) =>
+    setMembers((list) => list!.map((x) => (x.id === id ? fn(x) : x)));
 
   function addMember() {
     const m = newMember();
@@ -113,6 +113,8 @@ export function FamilyStudio() {
 
   function confirmDelete() {
     if (!deleteId) return;
+    const gone = members!.find((m) => m.id === deleteId);
+    for (const id of gone ? reportIds([gone]) : []) void reportFiles.remove(id).catch(() => undefined);
     const rest = members!.filter((m) => m.id !== deleteId);
     const next = rest.length ? rest : [newMember("Me")];
     setMembers(next);
@@ -127,14 +129,13 @@ export function FamilyStudio() {
 
   async function exportBackup() {
     const reports: BackupReport[] = [];
-    for (const m of members!) {
-      for (const h of m.history) {
-        for (const r of h.reports) {
-          const blob = await reportFiles.load(r.id).catch(() => null);
-          if (blob) reports.push({ id: r.id, type: blob.type || r.type, data: await blobToBase64(blob) });
-        }
-      }
+    let missing = 0;
+    for (const id of reportIds(members!)) {
+      const blob = await reportFiles.load(id).catch(() => null);
+      if (blob) reports.push({ id, type: blob.type, data: await blobToBase64(blob) });
+      else missing++;
     }
+    if (missing) toast.error(`${missing} attached report${missing === 1 ? " is" : "s are"} missing on this device and couldn't be included.`);
     const text = buildBackup(members!, vault, reports);
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = document.createElement("a");
@@ -157,15 +158,19 @@ export function FamilyStudio() {
 
   async function applyRestore() {
     if (!pendingRestore) return;
+    const wanted = reportIds(pendingRestore.members);
     let failed = 0;
     for (const r of pendingRestore.reports) {
+      if (!wanted.has(r.id)) continue;
       try {
         await reportFiles.save(r.id, new Blob([fromB64(r.data) as BlobPart], { type: r.type }));
       } catch {
         failed++;
       }
     }
-    if (failed) toast.error(`${failed} report file${failed === 1 ? "" : "s"} couldn't be saved — storage may be full.`);
+    const absent = [...wanted].filter((id) => !pendingRestore.reports.some((r) => r.id === id)).length;
+    if (failed + absent) toast.error(`${failed + absent} attached report${failed + absent === 1 ? "" : "s"} couldn't be restored.`);
+    void reportFiles.prune(wanted).catch(() => undefined);
     const list = pendingRestore.members.length ? pendingRestore.members : [newMember("Me")];
     setMembers(list);
     setActiveId(list[0]!.id);
@@ -288,7 +293,7 @@ export function FamilyStudio() {
         <TabsContent value="emergency" className="mt-0">
           <div className="mx-auto grid max-w-[1500px] lg:grid-cols-[minmax(380px,480px)_1fr]">
             <aside className="no-print border-b-2 border-espresso bg-beige p-6 md:p-8 lg:border-b-0 lg:border-r-2">
-              <EmergencyEditor key={active.id} member={active} onChange={updateActive} onDelete={() => setDeleteId(active.id)} />
+              <EmergencyEditor key={active.id} member={active} onChange={updateActive} onPatch={(fn) => patchMember(active.id, fn)} onDelete={() => setDeleteId(active.id)} />
             </aside>
 
             <section className="bg-alabaster p-6 md:p-10">
